@@ -6,7 +6,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Know Your District</title>
-    <link rel="stylesheet" href="{% static 'frontend/css/styles.css' %}">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{% static 'frontend/css/styles.css' %}?v=6">
+
+    <!-- Esri ArcGIS Maps SDK -->
+    <script type="module" src="https://js.arcgis.com/5.2/"></script>
 </head>
 <body>
 
@@ -20,23 +25,34 @@
                 + New Chat
             </button>
 
+            <!-- Interactive Map Button -->
+            <button
+                type="button"
+                id="interactive-map-button"
+                aria-controls="map-section"
+                aria-expanded="false">
+                Interactive Map
+            </button>
+
             <h3>History</h3>
             <div id="history">
                 <!-- Chat history will go here -->
             </div>
         </aside>
 
-        <!-- Main Chat Section -->
+        <!-- Main Content -->
         <main class="main-content">
 
             <header>
                 <h1 class="site-title">
-    <img class="title-bg" src="{% static 'frontend/images/Hawaiian_Flag.jpg' %}" alt="">
-    <span class="title-flower" aria-hidden="true">🌺</span>
-    ʻIke
-    <span class="title-subtitle">Your Hawaiʻi District Assistant</span>
-</h1>
+                    <span class="title-flower" aria-hidden="true">🌺</span>
+                    ʻIke
+                    <span class="title-subtitle">
+                        Your Hawaiʻi District Assistant
+                    </span>
+                </h1>
 
+                <!-- Accessibility Menu -->
                 <div class="accessibility-menu">
                     <button
                         type="button"
@@ -99,10 +115,63 @@
                 aria-live="polite">
             </section>
 
+            <!-- Interactive Map Section -->
+            <section
+                id="map-section"
+                class="map-section"
+                aria-label="Interactive legislative district map"
+                hidden>
+
+                <!-- Map Toolbar -->
+                <div class="map-toolbar">
+
+                    <h2>Hawaiʻi Legislative Districts</h2>
+
+                    <div class="map-controls">
+
+                        <label for="district-layer">
+                            District Type:
+                        </label>
+
+                        <select id="district-layer" disabled>
+                            <option value="house">
+                                House Districts
+                            </option>
+                            <option value="senate">
+                                Senate Districts
+                            </option>
+                        </select>
+
+                        <button
+                            type="button"
+                            id="back-to-chat-button">
+                            Back to Chat
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- Interactive ArcGIS Map -->
+                <div
+                    id="district-map"
+                    data-house-url="{% static 'frontend/maps/house.geojson' %}"
+                    data-senate-url="{% static 'frontend/maps/senate.geojson' %}"
+                    aria-label="Map of Hawaiʻi">
+                </div>
+
+                <!-- Map Information -->
+                <div class="map-footer" aria-live="polite">
+                    Explore Hawaiʻi using the interactive map.
+                </div>
+
+            </section>
+
             <!-- Message Input -->
-            <div class="prompt-area">
+            <div class="prompt-area" id="prompt-area">
                 <textarea
                     id="chat-input"
+                    aria-label="Ask about your district"
                     placeholder="Ask about your district..."></textarea>
 
                 <button type="button" id="send-button">
@@ -114,14 +183,18 @@
 
     </div>
 
-    <!-- Markdown formatting -->
+    <!-- Markdown Formatting -->
     <script src="https://cdn.jsdelivr.net/npm/marked@16.4.1/lib/marked.umd.js"></script>
 
-    <!-- HTML sanitization -->
+    <!-- HTML Sanitization -->
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 
     <!-- Chatbot JavaScript -->
     <script src="{% static 'frontend/js/chat.js' %}"></script>
+
+    <!-- Interactive ArcGIS Map JavaScript -->
+  <!-- Interactive ArcGIS Map JavaScript -->
+<script type="module" src="{% static 'frontend/js/map.js' %}?v=5"></script>
 
 </body>
 </html>

@@ -96,14 +96,26 @@ document.addEventListener("DOMContentLoaded", () => {
     }
  
     function startNewChat() {
-        cancelRequest();
-        currentChatId = null;
-        messages = [];
-        chatArea.innerHTML = "";
-        chatInput.value = "";
-        renderHistory();
-        chatInput.focus();
-    }
+    cancelRequest();
+
+    // Reset the current conversation
+    currentChatId = null;
+    messages = [];
+
+    // Clear the chat interface
+    chatArea.innerHTML = "";
+    chatInput.value = "";
+
+    // Reset the Send button
+    sendButton.disabled = false;
+    sendButton.textContent = "Send";
+
+    // Keep previous conversations in History
+    renderHistory();
+
+    // Focus on the message input
+    chatInput.focus();
+}
  
     function openChat(id) {
         const chat = chats.find((c) => c.id === id);
@@ -218,8 +230,15 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    //New chat
-    newChatButton.addEventListener("click", startNewChat);
+   // New Chat button
+if (newChatButton) {
+    newChatButton.addEventListener("click", (event) => {
+        event.preventDefault();
+        startNewChat();
+    });
+} else {
+    console.error("New Chat button not found.");
+}
 
     function addMessage(text, sender) {
         const message = document.createElement("div");
