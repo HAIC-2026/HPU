@@ -3,9 +3,10 @@ import json
 import os
 import logging
 import re
+import csv
 
 from django.shortcuts import render
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse, HttpResponseBadRequest
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import ensure_csrf_cookie
 
@@ -242,8 +243,16 @@ def chat(request):
 
         reply = response.choices[0].message.content
 
+        download_url = None
+
+        if district_info and census_data:
+            download_url = (
+                f"/download/{district_info[0]}/{district_info[1]}/"
+            )
+
         return JsonResponse({
-            "reply": reply or "No response generated."
+            "reply": reply or "No response generated.",
+            "download_url": download_url
         })
 
     except (json.JSONDecodeError, UnicodeDecodeError):
@@ -264,3 +273,58 @@ def chat(request):
             },
             status=502
         )
+INDICATORS = [
+    ("Total population", "B01003_001E", "B01003_001M", "B01003"),
+    ("Median household income (USD)", "B19013_001E", "B19013_001M", "B19013"),
+    ("Median age (years)", "B01002_001E", "B01002_001M", "B01002"),
+    ("Per capita income (USD)", "B19301_001E", "B19301_001M", "B19301"),
+    ("Median gross rent (USD per month)", "B25064_001E", "B25064_001M", "B25064"),
+    ("Median home value (USD)", "B25077_001E", "B25077_001M", "B25077"),
+    ("People below poverty level", "B17001_002E", "B17001_002M", "B17001"),
+    ("Owner-occupied housing units", "B25003_002E", "B25003_002M", "B25003"),
+    ("Renter-occupied housing units", "B25003_003E", "B25003_003M", "B25003"),
+]
+
+
+def _clean_value(value):
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        return "Not available"
+    return "Not available" if number < 0 else number
+
+
+def download_source(request, chamber, district):
+    chamber = chamber.lower()
+
+    try:
+        row = get_district_data(chamber, district)
+    except ValueError:
+        return HttpResponseBadRequest("Unsupported chamber or district.")
+    except Exception:
+        logger.exception("Census download failed")
+        return HttpResponseBadRequest("Census data is unavailable right now.")
+
+    response = HttpResponse(content_type="text/csv")
+    response["Content-Disposition"] = (
+        f'attachment; filename="{chamber}_district_{district}_source.csv"'
+    )
+
+    writer = csv.writer(response)
+    writer.writerow([
+        "Geography", "Indicator", "Estimate", "Margin of error (90%)",
+        "Census table", "Dataset", "Source",
+    ])
+
+    for label, estimate, moe, table in INDICATORS:
+        writer.writerow([
+            row.get("NAME", ""),
+            label,
+            _clean_value(row.get(estimate)),
+            _clean_value(row.get(moe)),
+            table,
+            "2024 ACS 5-year estimates",
+            "U.S. Census Bureau API",
+        ])
+
+    return response
