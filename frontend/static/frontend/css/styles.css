@@ -933,3 +933,52 @@ html[data-colorblind="true"] .housing-toggle {
         transition: none;
     }
 }
+
+/* Census CSV download button */
+.download-button {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 14px;
+    padding: 10px 16px;
+    background: var(--primary);
+    color: var(--primary-text);
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.download-button:hover {
+    opacity: 0.85;
+    text-decoration: underline;
+}
+
+.download-button:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 4px;
+}
+
+html[data-colorblind="true"] .download-button {
+    border: 2px solid #111111;
+}
+
+/* Override default chat link styling */
+.chat-message a.download-button,
+.chat-message a.download-button:visited {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.chat-message a.download-button:hover {
+    color: #ffffff;
+    background: #06686c;
+    text-decoration: none;
+}
+
+.chat-message a.download-button::before {
+    content: "\2193";
+    margin-right: 8px;
+    font-size: 1.2rem;
+}

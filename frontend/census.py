@@ -9,7 +9,7 @@ load_dotenv()
 
 
 def get_district_data(chamber, district):
-    """Retrieve population and income data from Census."""
+    """Retrieve demographic data from Census."""
 
     if chamber not in ("house", "senate"):
         raise ValueError("Invalid chamber.")
@@ -29,7 +29,14 @@ def get_district_data(chamber, district):
         "get": (
             "NAME,"
             "B01003_001E,B01003_001M,"
-            "B19013_001E,B19013_001M"
+            "B19013_001E,B19013_001M,"
+            "B01002_001E,B01002_001M,"
+            "B19301_001E,B19301_001M,"
+            "B25064_001E,B25064_001M,"
+            "B25077_001E,B25077_001M,"
+            "B17001_002E,B17001_002M,"
+            "B25003_002E,B25003_002M,"
+            "B25003_003E,B25003_003M"
         ),
         "for": f"{geography}:{district:03d}",
         "in": "state:15",
