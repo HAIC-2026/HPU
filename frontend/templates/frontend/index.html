@@ -1,4 +1,3 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -8,7 +7,7 @@
     <title>Know Your District</title>
 
     <!-- Main CSS -->
-    <link rel="stylesheet" href="{% static 'frontend/css/styles.css' %}?v=6">
+    <link rel="stylesheet" href="{% static 'frontend/css/styles.css' %}?v=8">
 
     <!-- Esri ArcGIS Maps SDK -->
     <script type="module" src="https://js.arcgis.com/5.2/"></script>
@@ -141,6 +140,23 @@
                             </option>
                         </select>
 
+                        <!-- Affordable Housing Toggle -->
+<label class="housing-toggle">
+
+    <input
+        type="checkbox"
+        id="housing-layer-toggle"
+        role="switch"
+        disabled>
+
+    <span class="housing-slider" aria-hidden="true"></span>
+
+    <span class="housing-toggle-text">
+        Show Affordable Housing
+    </span>
+
+</label>
+
                         <button
                             type="button"
                             id="back-to-chat-button">
@@ -156,7 +172,18 @@
                     id="district-map"
                     data-house-url="{% static 'frontend/maps/house.geojson' %}"
                     data-senate-url="{% static 'frontend/maps/senate.geojson' %}"
+                    data-housing-url="{% static 'frontend/maps/affordable_housing.geojson' %}"
                     aria-label="Map of Hawaiʻi">
+                </div>
+
+                <!-- Affordable Housing Legend -->
+                <div id="housing-legend" hidden>
+                    <span aria-hidden="true" style="color: #b85c16;">
+                        ●
+                    </span>
+                    Affordable rental housing locations
+                    — HHFDC, February 2023.
+                    Reported units do not indicate current vacancies.
                 </div>
 
                 <!-- Map Information -->
@@ -189,11 +216,10 @@
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 
     <!-- Chatbot JavaScript -->
-    <script src="{% static 'frontend/js/chat.js' %}"></script>
+    <script src="{% static 'frontend/js/chat.js' %}?v=8"></script>
 
     <!-- Interactive ArcGIS Map JavaScript -->
-  <!-- Interactive ArcGIS Map JavaScript -->
-<script type="module" src="{% static 'frontend/js/map.js' %}?v=5"></script>
+    <script type="module" src="{% static 'frontend/js/map.js' %}?v=7"></script>
 
 </body>
 </html>

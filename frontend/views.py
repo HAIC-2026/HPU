@@ -3,9 +3,11 @@ import json
 import os
 import logging
 import re
+import csv
+from decimal import Decimal, InvalidOperation
 
 from django.shortcuts import render
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse, HttpResponseBadRequest
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import ensure_csrf_cookie
 
@@ -19,6 +21,7 @@ from groq import Groq
 
 from .census import get_district_data
 from .district_lookup import lookup_districts
+from .housing import get_housing_data
 
 
 load_dotenv()
@@ -173,6 +176,36 @@ def chat(request):
             except Exception:
                 logger.exception("Census API request failed")
                 census_error = True
+                # Retrieve verified affordable housing data
+        housing_context = ""
+
+        if district_info:
+            chamber, district_number = district_info
+
+            try:
+                housing_data = get_housing_data(
+                    chamber,
+                    district_number
+                )
+
+                housing_context = (
+                    "\n\nVerified affordable rental housing data:\n"
+                    f"{json.dumps(housing_data, indent=2)}\n"
+                    "Use this information for housing questions. "
+                    "Identify the source and February 2023 date. "
+                    "Reported units are not current vacancies "
+                    "or necessarily exclusively affordable units. "
+                    "Project counts represent inventory records. "
+                    "Do not invent housing information."
+                )
+
+            except Exception:
+                logger.exception("Housing data lookup failed")
+
+                housing_context = (
+                    "\n\nVerified housing data is unavailable. "
+                    "Do not guess housing statistics."
+                )
 
         # Check Groq API key
         api_key = os.getenv("GROQ_API_KEY")
@@ -330,6 +363,7 @@ def chat(request):
                         message
                         + census_context
                         + location_context
+                        + housing_context
                     )
                 }
             ],
@@ -351,10 +385,22 @@ def chat(request):
         # Update conversation activity
         conversation.save(update_fields=["updated_at"])
 
+        download_url = None
+
+        if district_info and census_data:
+            download_url = (
+                f"/download/{district_info[0]}/{district_info[1]}/"
+            )
+
         return JsonResponse({
+<<<<<<< HEAD
             "reply": reply,
             "conversation_id": conversation.id,
             "title": conversation.title
+=======
+            "reply": reply or "No response generated.",
+            "download_url": download_url
+>>>>>>> 3bc8efab4df07e7dab250ea8352465a6d4178dd4
         })
        
 
@@ -376,3 +422,76 @@ def chat(request):
             },
             status=502
         )
+
+
+INDICATORS = [
+    ("Total population", "B01003_001E", "B01003_001M", "B01003"),
+    ("Median household income (USD)", "B19013_001E", "B19013_001M", "B19013"),
+    ("Median age (years)", "B01002_001E", "B01002_001M", "B01002"),
+    ("Per capita income (USD)", "B19301_001E", "B19301_001M", "B19301"),
+    ("Median gross rent (USD per month)", "B25064_001E", "B25064_001M", "B25064"),
+    ("Median home value (USD)", "B25077_001E", "B25077_001M", "B25077"),
+    ("People below poverty level", "B17001_002E", "B17001_002M", "B17001"),
+    ("Owner-occupied housing units", "B25003_002E", "B25003_002M", "B25003"),
+    ("Renter-occupied housing units", "B25003_003E", "B25003_003M", "B25003"),
+]
+
+
+def _clean_value(value):
+    try:
+        number = Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError):
+        return "Not available"
+
+    if not number.is_finite() or number < 0:
+        return "Not available"
+
+    return format(number, "f")
+
+
+def download_source(request, chamber, district):
+    chamber = chamber.lower()
+
+    try:
+        row = get_district_data(chamber, district)
+    except ValueError:
+        return HttpResponseBadRequest(
+            "Unsupported chamber or district."
+        )
+    except Exception:
+        logger.exception("Census download failed")
+        return HttpResponse(
+            "Census data is unavailable right now.",
+            status=503
+        )
+
+    response = HttpResponse(content_type="text/csv")
+
+    response["Content-Disposition"] = (
+        f'attachment; filename="{chamber}_district_{district}_source.csv"'
+    )
+
+    writer = csv.writer(response)
+
+    writer.writerow([
+        "Geography",
+        "Indicator",
+        "Estimate",
+        "Margin of error (90%)",
+        "Census table",
+        "Dataset",
+        "Source",
+    ])
+
+    for label, estimate, moe, table in INDICATORS:
+        writer.writerow([
+            row.get("NAME", ""),
+            label,
+            _clean_value(row.get(estimate)),
+            _clean_value(row.get(moe)),
+            table,
+            "2020-2024 ACS 5-year estimates",
+            "U.S. Census Bureau API",
+        ])
+
+    return response

@@ -130,6 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const element = addMessage("", m.sender);
             if (m.sender === "assistant") {
                 showReply(element, m.text);
+                addDownloadLink(element, m.downloadUrl);
             } else {
                 element.textContent = m.text;
             }
@@ -249,6 +250,22 @@ if (newChatButton) {
         return message;
     }
 
+    function addDownloadLink(element, url) {
+        if (typeof url !== "string" ||
+            !/^\/download\/(house|senate)\/\d+\/$/.test(url)) {
+            return;
+        }
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.className = "download-button";
+        link.textContent = "Download Census Data (CSV)";
+        link.setAttribute("download", "");
+
+        element.appendChild(link);
+        chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
     async function sendMessage() {
         const message = chatInput.value.trim();
 
@@ -282,12 +299,15 @@ if (newChatButton) {
             }
 
             const reply = data.reply || "";
+            const downloadUrl = data.download_url || null;
+
             showReply(loadingMessage, reply);
+            addDownloadLink(loadingMessage, downloadUrl);
  
             // Save this exchange to the current chat's history
             messages.push(
                 { sender: "user", text: message },
-                { sender: "assistant", text: reply }
+                { sender: "assistant", text: reply, downloadUrl: downloadUrl }
             );
             saveCurrentChat();
 

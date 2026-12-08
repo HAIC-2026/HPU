@@ -22,4 +22,9 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", views.home, name="home"),
     path("api/chat/", views.chat, name="chat"),
+    path(
+        "download/<str:chamber>/<int:district>/",
+        views.download_source,
+        name="download_source",
+    ),
 ]
