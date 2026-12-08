@@ -14,6 +14,7 @@ from groq import Groq
 
 from .census import get_district_data
 from .district_lookup import lookup_districts
+from .housing import get_housing_data
 
 
 load_dotenv()
@@ -122,6 +123,36 @@ def chat(request):
             except Exception:
                 logger.exception("Census API request failed")
                 census_error = True
+                # Retrieve verified affordable housing data
+        housing_context = ""
+
+        if district_info:
+            chamber, district_number = district_info
+
+            try:
+                housing_data = get_housing_data(
+                    chamber,
+                    district_number
+                )
+
+                housing_context = (
+                    "\n\nVerified affordable rental housing data:\n"
+                    f"{json.dumps(housing_data, indent=2)}\n"
+                    "Use this information for housing questions. "
+                    "Identify the source and February 2023 date. "
+                    "Reported units are not current vacancies "
+                    "or necessarily exclusively affordable units. "
+                    "Project counts represent inventory records. "
+                    "Do not invent housing information."
+                )
+
+            except Exception:
+                logger.exception("Housing data lookup failed")
+
+                housing_context = (
+                    "\n\nVerified housing data is unavailable. "
+                    "Do not guess housing statistics."
+                )
 
         # Check Groq API key
         api_key = os.getenv("GROQ_API_KEY")
@@ -233,6 +264,7 @@ def chat(request):
                         message
                         + census_context
                         + location_context
+                        + housing_context
                     )
                 }
             ],

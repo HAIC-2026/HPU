@@ -1,4 +1,3 @@
-
 const mapButton = document.getElementById("interactive-map-button");
 const backButton = document.getElementById("back-to-chat-button");
 const newChatButton = document.getElementById("new-chat-button");
@@ -11,12 +10,17 @@ const districtSelector = document.getElementById("district-layer");
 const history = document.getElementById("history");
 const footer = mapSection.querySelector(".map-footer");
 
+const housingToggle = document.getElementById("housing-layer-toggle");
+const housingLegend = document.getElementById("housing-legend");
+
 let initialized = false;
 let initializing = false;
 
 let arcgisMap = null;
 let houseLayer = null;
 let senateLayer = null;
+let housingLayer = null;
+
 
 // =========================================
 // DISTRICT LAYER CONFIGURATION
@@ -50,7 +54,6 @@ function createDistrictLayer(GeoJSONLayer, type) {
 
         outFields: ["*"],
 
-        // District boundary appearance
         renderer: {
             type: "simple",
 
@@ -71,7 +74,6 @@ function createDistrictLayer(GeoJSONLayer, type) {
             }
         },
 
-        // District number labels
         labelingInfo: [{
             labelExpressionInfo: {
                 expression: `$feature.${numberField}`
@@ -94,32 +96,271 @@ function createDistrictLayer(GeoJSONLayer, type) {
 
         labelsVisible: true,
 
-        // District information popup
         popupTemplate: {
 
             title: `${districtType} District {${numberField}}`,
 
-            content: [{
-                type: "fields",
+            expressionInfos: [
+                {
+                    name: "population",
+                    title: "Total Population",
+                    expression: `
+                        return Text(
+                            $feature.Population,
+                            "#,###"
+                        );
+                    `
+                },
+                {
+                    name: "population_moe",
+                    title: "Population Margin of Error",
+                    expression: `
+                        if (IsEmpty($feature.Population_MOE)) {
+                            return $feature.Population_MOE_Status;
+                        }
 
-                fieldInfos: [
-                    {
-                        fieldName: numberField,
-                        label: "District Number"
-                    },
-                    {
-                        fieldName: nameField,
-                        label: "District Name"
-                    },
-                    {
-                        fieldName: "County",
-                        label: "County"
-                    }
-                ]
-            }]
+                        return "± " + Text(
+                            $feature.Population_MOE,
+                            "#,##0"
+                        );
+                    `
+                },
+                {
+                    name: "median_income",
+                    title: "Median Household Income",
+                    expression: `
+                        return "$" + Text(
+                            $feature.Median_Income,
+                            "#,###"
+                        );
+                    `
+                },
+                {
+                    name: "income_moe",
+                    title: "Income Margin of Error",
+                    expression: `
+                        if (IsEmpty($feature.Income_MOE)) {
+                            return $feature.Income_MOE_Status;
+                        }
+
+                        return "± $" + Text(
+                            $feature.Income_MOE,
+                            "#,##0"
+                        );
+                    `
+                },
+                {
+                    name: "housing_records",
+                    title: "Housing Inventory Records",
+                    expression: `
+                        return Text(
+                            $feature.Housing_Records,
+                            "#,##0"
+                        );
+                    `
+                },
+                {
+                    name: "housing_units",
+                    title: "Total Reported Housing Units",
+                    expression: `
+                        return Text(
+                            $feature.Housing_Units,
+                            "#,##0"
+                        );
+                    `
+                }
+            ],
+
+            content: [
+                {
+                    type: "fields",
+
+                    fieldInfos: [
+                        {
+                            fieldName: numberField,
+                            label: "District Number"
+                        },
+                        {
+                            fieldName: nameField,
+                            label: "District Name"
+                        },
+                        {
+                            fieldName: "County",
+                            label: "Island"
+                        },
+                        {
+                            fieldName: "expression/population",
+                            label: "Total Population"
+                        },
+                        {
+                            fieldName: "expression/population_moe",
+                            label: "Population Margin of Error"
+                        },
+                        {
+                            fieldName: "expression/median_income",
+                            label: "Median Household Income"
+                        },
+                        {
+                            fieldName: "expression/income_moe",
+                            label: "Income Margin of Error"
+                        },
+                        {
+                            fieldName: "Census_Source",
+                            label: "Census Data Source"
+                        }
+                    ]
+                },
+                {
+                    type: "text",
+                    text: "Source: U.S. Census Bureau, American Community Survey. Margins of error use a 90% confidence level. Census estimates use 2024 district geography; displayed boundaries use Hawaiʻi's 2022 district dataset."
+                },
+                {
+                    type: "text",
+                    text: "<h3>Affordable Rental Housing</h3>"
+                },
+                {
+                    type: "fields",
+
+                    fieldInfos: [
+                        {
+                            fieldName: "expression/housing_records",
+                            label: "Housing Inventory Records"
+                        },
+                        {
+                            fieldName: "expression/housing_units",
+                            label: "Total Reported Housing Units"
+                        },
+                        {
+                            fieldName: "Housing_Source",
+                            label: "Housing Data Source"
+                        },
+                        {
+                            fieldName: "Housing_Date",
+                            label: "Housing Data Date"
+                        }
+                    ]
+                },
+                {
+                    type: "text",
+                    text: "Source: HHFDC Affordable Rental Housing Inventory, February 2023. Projects without addresses were excluded. Reported units do not represent current vacancies or necessarily exclusively affordable units."
+                }
+            ]
         }
     });
 }
+
+
+// =========================================
+// AFFORDABLE HOUSING LAYER
+// =========================================
+
+function createHousingLayer(GeoJSONLayer) {
+
+    return new GeoJSONLayer({
+
+        url: new URL(
+            mapContainer.dataset.housingUrl,
+            window.location.href
+        ).href,
+
+        title: "Affordable Rental Housing",
+
+        visible: false,
+
+        outFields: ["*"],
+
+        renderer: {
+            type: "simple",
+
+            symbol: {
+                type: "simple-marker",
+                style: "circle",
+                color: "#b85c16",
+                size: 9,
+
+                outline: {
+                    color: "#ffffff",
+                    width: 1.3
+                }
+            }
+        },
+
+        popupTemplate: {
+
+            title: "{Project}",
+
+            content: [
+                {
+                    type: "fields",
+
+                    fieldInfos: [
+                        {
+                            fieldName: "Project",
+                            label: "Project Name"
+                        },
+                        {
+                            fieldName: "Housing_Type",
+                            label: "Housing Type"
+                        },
+                        {
+                            fieldName: "Address",
+                            label: "Address"
+                        },
+                        {
+                            fieldName: "City",
+                            label: "City"
+                        },
+                        {
+                            fieldName: "Island",
+                            label: "Island"
+                        },
+                        {
+                            fieldName: "Units",
+                            label: "Reported Housing Units",
+                            format: {
+                                digitSeparator: true,
+                                places: 0
+                            }
+                        },
+                        {
+                            fieldName: "Managing_A",
+                            label: "Managing Agency"
+                        },
+                        {
+                            fieldName: "Telephone",
+                            label: "Telephone"
+                        },
+                        {
+                            fieldName: "Web_Email",
+                            label: "Website or Email"
+                        },
+                        {
+                            fieldName: "St_House",
+                            label: "House District"
+                        },
+                        {
+                            fieldName: "St_Senate",
+                            label: "Senate District"
+                        },
+                        {
+                            fieldName: "Source",
+                            label: "Data Source"
+                        },
+                        {
+                            fieldName: "Data_Date",
+                            label: "Data Date"
+                        }
+                    ]
+                },
+                {
+                    type: "text",
+                    text: "Historical HHFDC inventory from February 2023. Contact the managing agency to confirm current availability, eligibility, and rental information."
+                }
+            ]
+        }
+    });
+}
+
 
 // =========================================
 // INITIALIZE ESRI ARCGIS MAP
@@ -149,12 +390,10 @@ async function initializeMap() {
             })
         ]);
 
-        // Import ArcGIS GeoJSON support
         const GeoJSONLayer = await $arcgis.import(
             "@arcgis/core/layers/GeoJSONLayer.js"
         );
 
-        // Create ArcGIS map
         arcgisMap = document.createElement("arcgis-map");
 
         arcgisMap.setAttribute("basemap", "topo");
@@ -194,12 +433,10 @@ async function initializeMap() {
 
         mapContainer.replaceChildren(arcgisMap);
 
-        // Wait for the ArcGIS map to become ready
         await arcgisMap.viewOnReady();
 
         footer.textContent = "Loading legislative district boundaries...";
 
-        // Create legislative district layers
         houseLayer = createDistrictLayer(
             GeoJSONLayer,
             "house"
@@ -210,26 +447,54 @@ async function initializeMap() {
             "senate"
         );
 
-        // Add both layers to the map
         arcgisMap.map.addMany([
             houseLayer,
             senateLayer
         ]);
 
-        // Confirm that both datasets load
         await Promise.all([
             houseLayer.load(),
             senateLayer.load()
         ]);
 
-        // Enable district selection
         districtSelector.disabled = false;
         districtSelector.value = "house";
 
+        // Load affordable housing independently
+        footer.textContent = "Loading affordable housing locations...";
+
+        housingToggle.checked = false;
+        housingToggle.disabled = true;
+        housingLegend.hidden = true;
+
+        try {
+
+            housingLayer = createHousingLayer(GeoJSONLayer);
+
+            arcgisMap.map.add(housingLayer);
+
+            await housingLayer.load();
+
+            housingToggle.disabled = false;
+
+        } catch (housingError) {
+
+            console.error(
+                "Housing layer error:",
+                housingError
+            );
+
+            if (housingLayer) {
+                arcgisMap.map.remove(housingLayer);
+            }
+
+            housingLayer = null;
+            housingToggle.disabled = true;
+        }
+
         initialized = true;
 
-        footer.textContent =
-            "Showing 51 House districts. Select a district to view its information.";
+        updateMapFooter();
 
     } catch (error) {
 
@@ -239,18 +504,53 @@ async function initializeMap() {
             "Unable to load the map or district boundaries. Please try again.";
 
         districtSelector.disabled = true;
+        housingToggle.disabled = true;
+        housingLegend.hidden = true;
 
         if (arcgisMap) {
             arcgisMap.remove();
             arcgisMap = null;
         }
 
+        houseLayer = null;
+        senateLayer = null;
+        housingLayer = null;
+
     } finally {
 
         initializing = false;
-
     }
 }
+
+
+// =========================================
+// UPDATE MAP INFORMATION
+// =========================================
+
+function updateMapFooter() {
+
+    const isHouse = districtSelector.value === "house";
+
+    let message = isHouse
+        ? "Showing 51 House districts."
+        : "Showing 25 Senate districts.";
+
+    message += " Select a district to view its information.";
+
+    if (housingLayer && housingLayer.visible) {
+
+        message +=
+            " Showing 313 affordable housing inventory locations.";
+
+    } else if (!housingLayer) {
+
+        message +=
+            " Housing location layer is unavailable.";
+    }
+
+    footer.textContent = message;
+}
+
 
 // =========================================
 // SWITCH DISTRICT LAYERS
@@ -271,18 +571,31 @@ function switchDistrictLayer() {
         arcgisMap.view.closePopup();
     }
 
-    if (selectedType === "house") {
-
-        footer.textContent =
-            "Showing 51 House districts. Select a district to view its information.";
-
-    } else {
-
-        footer.textContent =
-            "Showing 25 Senate districts. Select a district to view its information.";
-
-    }
+    updateMapFooter();
 }
+
+
+// =========================================
+// TOGGLE AFFORDABLE HOUSING
+// =========================================
+
+function toggleHousingLayer() {
+
+    if (!housingLayer) {
+        return;
+    }
+
+    housingLayer.visible = housingToggle.checked;
+
+    housingLegend.hidden = !housingToggle.checked;
+
+    if (arcgisMap?.view) {
+        arcgisMap.view.closePopup();
+    }
+
+    updateMapFooter();
+}
+
 
 // =========================================
 // DISPLAY INTERACTIVE MAP
@@ -307,6 +620,7 @@ function showMap() {
     initializeMap();
 }
 
+
 // =========================================
 // RETURN TO CHATBOT
 // =========================================
@@ -323,6 +637,7 @@ function showChat() {
     mapButton.classList.remove("active");
 }
 
+
 // =========================================
 // EVENT LISTENERS
 // =========================================
@@ -338,6 +653,11 @@ districtSelector.addEventListener(
     switchDistrictLayer
 );
 
+housingToggle.addEventListener(
+    "change",
+    toggleHousingLayer
+);
+
 history.addEventListener("click", (event) => {
 
     if (event.target.closest(".history-open")) {
@@ -345,6 +665,7 @@ history.addEventListener("click", (event) => {
     }
 
 });
+
 
 // Display chatbot when the website first opens
 showChat();

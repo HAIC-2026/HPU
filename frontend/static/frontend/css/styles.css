@@ -807,4 +807,129 @@ html[data-colorblind="true"] #district-map {
     }
 }
 
+/* =========================================
+   AFFORDABLE HOUSING TOGGLE
+   ========================================= */
 
+.housing-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 10px 14px;
+
+    background: var(--panel-bg);
+    color: var(--text);
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    font-size: 0.9rem;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background-color 0.2s,
+                border-color 0.2s;
+}
+
+.housing-toggle:hover {
+    background: var(--sidebar-bg);
+    border-color: var(--primary);
+}
+
+/* Keep the checkbox accessible */
+.housing-toggle input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+/* Switch background */
+.housing-slider {
+    position: relative;
+    display: inline-block;
+
+    width: 2.75rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+
+    background: #84948f;
+    border-radius: 30px;
+
+    transition: background-color 0.2s;
+}
+
+/* White switch circle */
+.housing-slider::before {
+    content: "";
+    position: absolute;
+
+    width: 1.125rem;
+    height: 1.125rem;
+
+    top: 0.1875rem;
+    left: 0.1875rem;
+
+    background: #ffffff;
+    border-radius: 50%;
+
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+
+    transition: transform 0.2s;
+}
+
+/* Enabled state */
+.housing-toggle input:checked + .housing-slider {
+    background: var(--primary);
+}
+
+.housing-toggle input:checked + .housing-slider::before {
+    transform: translateX(1.25rem);
+}
+
+.housing-toggle:has(input:checked) {
+    border-color: var(--primary);
+}
+
+/* Keyboard accessibility */
+.housing-toggle input:focus-visible + .housing-slider {
+    outline: 3px solid var(--primary);
+    outline-offset: 4px;
+}
+
+/* Disabled state */
+.housing-toggle:has(input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Affordable housing legend */
+#housing-legend {
+    padding: 10px 14px;
+
+    background: var(--panel-bg);
+    color: var(--text);
+
+    border: 1px solid var(--border);
+    border-left: 4px solid #b85c16;
+    border-radius: 8px;
+
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+/* Colorblind mode */
+html[data-colorblind="true"] .housing-toggle {
+    border: 2px solid #111111;
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .housing-toggle,
+    .housing-slider,
+    .housing-slider::before {
+        transition: none;
+    }
+}
