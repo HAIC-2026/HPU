@@ -393,14 +393,10 @@ def chat(request):
             )
 
         return JsonResponse({
-<<<<<<< HEAD
             "reply": reply,
             "conversation_id": conversation.id,
-            "title": conversation.title
-=======
-            "reply": reply or "No response generated.",
+            "title": conversation.title,
             "download_url": download_url
->>>>>>> 3bc8efab4df07e7dab250ea8352465a6d4178dd4
         })
        
 
