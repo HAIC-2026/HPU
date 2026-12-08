@@ -200,7 +200,6 @@ position: relative;
 .chat-area {
     flex: 1;
     min-height: 0;
-
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -216,7 +215,6 @@ position: relative;
     width: fit-content;
     max-width: min(80%, 750px);
     padding: 14px 18px;
-
     border-radius: 16px;
     line-height: 1.6;
     overflow-wrap: anywhere;
@@ -228,7 +226,6 @@ position: relative;
 /* User messages */
 .chat-area .chat-message.user {
     align-self: flex-end;
-
     background: var(--primary);
     color: var(--primary-text);
     border-radius: 16px 16px 4px 16px;
@@ -283,10 +280,8 @@ position: relative;
 /* Send button */
 #send-button {
     padding: 13px 22px;
-
     background: var(--primary);
     color: var(--primary-text);
-
     border: 1px solid var(--primary);
     border-radius: 10px;
     font-weight: 600;
