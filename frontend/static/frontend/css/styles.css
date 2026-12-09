@@ -966,3 +966,129 @@ html[data-colorblind="true"] .download-button {
     margin-right: 8px;
     font-size: 1.2rem;
 }
+
+/* =========================================
+   WELCOME + SUGGESTED QUESTIONS
+   ========================================= */
+
+.chat-welcome {
+    align-self: center;
+    width: 100%;
+    max-width: 640px;
+    margin: auto 0;
+    text-align: center;
+    color: var(--text);
+}
+
+.chat-welcome h2 {
+    margin: 0 0 8px;
+    font-size: 1.5rem;
+    color: var(--primary);
+}
+
+.chat-welcome p {
+    margin: 0 0 18px;
+    color: var(--muted);
+}
+
+.suggested-questions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.suggested-question {
+    padding: 10px 16px;
+    background: #ffffff;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.suggested-question:hover {
+    background: var(--primary);
+    color: var(--primary-text);
+}
+
+.suggested-question:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+}
+
+html[data-colorblind="true"] .chat-welcome h2 {
+    color: #111111;
+}
+
+html[data-colorblind="true"] .suggested-question {
+    color: #005a9c;
+    border: 2px solid #005a9c;
+    font-weight: normal;
+}
+
+html[data-colorblind="true"] .suggested-question:hover {
+    background: #005a9c;
+    color: #ffffff;
+}
+
+@media (max-width: 700px) {
+    .suggested-questions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .suggested-question {
+        border-radius: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .suggested-question {
+        transition: none;
+    }
+}
+
+/* =========================================
+   SOURCE LINKS IN ʻIKE'S REPLIES
+   ========================================= */
+
+.chat-message.assistant a.source-link {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.chat-message.assistant a.source-link:hover {
+    text-decoration-thickness: 2px;
+}
+
+.chat-message.assistant a.source-link:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+.source-link-icon {
+    display: inline-block;
+    margin-left: 3px;
+    font-size: 0.85em;
+    text-decoration: none;
+}
+
+/* Text for screen readers only */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

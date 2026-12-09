@@ -28,6 +28,16 @@ load_dotenv()
 
 logger = logging.getLogger(__name__)
 
+# Official sources ʻIke may recommend when it can't find an answer
+REFERRAL_SITES = """
+- Hawaiʻi State Legislature (bills, legislators, hearings): https://www.capitol.hawaii.gov
+- Hawaiʻi Office of Elections (voting, polling places, district maps): https://elections.hawaii.gov
+- U.S. Census Bureau data (population and demographic statistics): https://data.census.gov
+- Hawaiʻi Statewide GIS Program (maps and boundary data): https://planning.hawaii.gov/gis/
+- DBEDT Research & Economic Analysis (state economic data): https://dbedt.hawaii.gov/economic/
+- City and County of Honolulu (Oʻahu county services): https://www.honolulu.gov
+- State of Hawaiʻi portal (general state services): https://portal.ehawaii.gov
+"""
 
 # Homepage
 @ensure_csrf_cookie
@@ -349,6 +359,15 @@ def chat(request):
                         "district boundaries, or official sources. "
                         "If verified data is unavailable, explain "
                         "that you cannot confirm specific values. "
+                        "When you cannot answer a question with "
+                        "verified data, say so briefly, then "
+                        "recommend the one or two most relevant "
+                        "websites from this approved list, with a "
+                        "short note on what the person can find "
+                        "there. Only recommend sites from this "
+                        "list and never invent URLs:\n"
+                        + REFERRAL_SITES +
+                        "\n"
                         "Do not claim to have independently "
                         "searched government websites."
                     )
