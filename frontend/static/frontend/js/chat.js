@@ -66,12 +66,88 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
  
-    function showReply(element, text) {
+        function showReply(element, text) {
         if (typeof marked !== "undefined" && typeof DOMPurify !== "undefined") {
             element.innerHTML = DOMPurify.sanitize(marked.parse(text));
+            enhanceLinks(element);
         } else {
             element.textContent = text;
         }
+    }
+
+    // Make source links in ʻIke's replies open in a new tab
+    function enhanceLinks(element) {
+        element.querySelectorAll("a[href]").forEach((link) => {
+            const href = link.getAttribute("href");
+            if (!/^https?:\/\//i.test(href)) return;
+
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.classList.add("source-link");
+
+            const icon = document.createElement("span");
+            icon.className = "source-link-icon";
+            icon.setAttribute("aria-hidden", "true");
+            icon.textContent = "\u2197";
+
+            const note = document.createElement("span");
+            note.className = "visually-hidden";
+            note.textContent = " (opens in a new tab)";
+
+            link.append(icon, note);
+        });
+    }
+
+    // Suggested questions shown when a chat is empty
+    const SUGGESTED_QUESTIONS = [
+        "What is the population of House District 25?",
+        "What is the median household income in Senate District 12?",
+        "How much affordable rental housing is in House District 5?",
+        "How do I find out which district I live in?",
+        "What is the difference between house and senate districts?",
+        "What does a state senator do?"
+    ];
+
+    function showWelcome() {
+        if (messages.length > 0 || chatArea.querySelector(".chat-welcome")) {
+            return;
+        }
+
+        const welcome = document.createElement("div");
+        welcome.className = "chat-welcome";
+
+        const heading = document.createElement("h2");
+        heading.textContent = "Aloha! I\u2019m \u02BBIke.";
+
+        const intro = document.createElement("p");
+        intro.textContent =
+            "Ask me about Hawai\u02BBi\u2019s legislative districts, " +
+            "or try one of these:";
+
+        const list = document.createElement("div");
+        list.className = "suggested-questions";
+        list.setAttribute("role", "group");
+        list.setAttribute("aria-label", "Suggested questions");
+
+        SUGGESTED_QUESTIONS.forEach((question) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "suggested-question";
+            button.textContent = question;
+            button.addEventListener("click", () => {
+                chatInput.value = question;
+                sendMessage();
+            });
+            list.appendChild(button);
+        });
+
+        welcome.append(heading, intro, list);
+        chatArea.appendChild(welcome);
+    }
+
+    function hideWelcome() {
+        const welcome = chatArea.querySelector(".chat-welcome");
+        if (welcome) welcome.remove();
     }
  
     function saveCurrentChat() {
@@ -112,6 +188,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Keep previous conversations in History
     renderHistory();
+
+    // Show suggested questions again
+    showWelcome();
 
     // Focus on the message input
     chatInput.focus();
@@ -189,6 +268,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
  
     renderHistory();
+    showWelcome();
 
     //Accessibility menu
     fontRadios.forEach((radio) => {
@@ -271,6 +351,7 @@ if (newChatButton) {
 
         if (!message || sendButton.disabled) return;
 
+        hideWelcome();
         addMessage(message, "user");
         chatInput.value = "";
 
